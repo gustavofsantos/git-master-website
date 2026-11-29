@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GitMaster — Free, open source Git client in Rust</title>
-<meta name="description" content="GitMaster is a free, open source Git client written in Rust, built for the age of AI agents.">
+<title>GitMaster — Native Git client and code workspace</title>
+<meta name="description" content="Stage changes, follow commit history, and search your code in GitMaster, a native, local-first Git client.">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/site.css">
 <style>
@@ -18,37 +18,39 @@
   .tbtn { border: 1px solid var(--border); background: var(--bg); border-radius: 8px; width: 34px; height: 34px; }
   @media (max-width: 720px) { .nav nav a.hide-s { display: none; } }
 
-  .hero { text-align: center; padding: 72px 0 40px; }
-  .pills { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 22px; }
-  .pill { display: inline-flex; align-items: center; gap: 7px; padding: 4px 12px; border: 1px solid var(--border); border-radius: 99px; background: var(--bg-hl); font-size: .85rem; color: var(--strong); font-weight: 500; }
-  .pill i { width: 7px; height: 7px; border-radius: 50%; background: var(--green); } .pill:nth-child(2) i { background: var(--blue); } .pill:nth-child(3) i { background: var(--signature); }
-  h1 { font-size: clamp(2.2rem, 5.4vw, 4rem); line-height: 1.06; letter-spacing: -.03em; margin: 0 auto 18px; max-width: 14ch; color: var(--strong); font-weight: 650; }
+  .hero { text-align: center; padding: clamp(38px, 6vw, 66px) 0 40px; }
+  h1 { font-size: clamp(2.2rem, 5.4vw, 4rem); line-height: 1.06; letter-spacing: -.03em; margin: 0 auto 18px; max-width: 20ch; color: var(--strong); font-weight: 650; }
   .lede { font-size: 1.2rem; color: var(--muted); max-width: 46rem; margin: 0 auto 28px; }
   .cta { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
   .install { max-width: 620px; margin: 22px auto 0; }
   .sub { color: var(--muted); font-size: .85rem; margin-top: 10px; }
-  .hero-demo { margin-top: 48px; text-align: left; }
+  .app-shot { margin: 30px 0 0; }
+  .app-shot img { display: block; width: 100%; height: auto; border: 1px solid #393833; border-radius: 10px; box-shadow: var(--shadow); }
+  .hero-shot {
+    margin-top: 34px;
+    padding: clamp(10px, 3vw, 34px);
+    border-radius: 16px;
+    background: radial-gradient(ellipse at 28% 0%, #4c6093 0%, transparent 60%),
+      radial-gradient(ellipse at 100% 100%, #3e3a62 0%, transparent 55%), #232631;
+  }
+  .app-shot figcaption { color: var(--muted); font-size: .85rem; margin-top: 10px; }
+  .hero-shot figcaption { color: #e3e6f0; text-align: left; }
+  .app-shot a { display: block; border-radius: 10px; }
 
-  section { padding: 84px 0; }
+  section { padding: clamp(48px, 8vw, 84px) 0; }
+  [id] { scroll-margin-top: 76px; }
+  .workspace-tree { margin: 0; padding: 20px; overflow-x: auto; font: .85rem/1.9 var(--mono); }
   section + section { border-top: 1px solid var(--border); }
   h2 { font-size: clamp(1.7rem, 3.4vw, 2.4rem); line-height: 1.15; letter-spacing: -.02em; margin: 0 0 14px; color: var(--strong); font-weight: 650; }
-  .kicker { font: 600 .75rem/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--blue); margin-bottom: 14px; display: block; }
   .row2 { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; align-items: center; }
-  .row2.flip { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } .row2.flip .txt { order: 2; }
-  @media (max-width: 920px) { .row2, .row2.flip { grid-template-columns: 1fr; gap: 28px; } .row2.flip .txt { order: 0; } }
+  @media (max-width: 920px) { .row2 { grid-template-columns: 1fr; gap: 28px; } }
   .txt p { color: var(--muted); font-size: 1.05rem; margin: 0 0 14px; }
-  .txt ul { padding: 0; list-style: none; margin: 18px 0 0; display: grid; gap: 8px; }
-  .txt li { padding-left: 22px; position: relative; color: var(--fg); font-size: .98rem; } .txt li::before { content: "›"; position: absolute; left: 4px; color: var(--blue); font-weight: 700; }
 
   .trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 36px; }
   @media (max-width: 860px) { .trio { grid-template-columns: 1fr; } }
   .card { border: 1px solid var(--border); border-radius: 14px; padding: 26px; background: var(--bg-hl); }
-  .card .big { font: 600 2.4rem/1 var(--mono); color: var(--strong); letter-spacing: -.04em; margin-bottom: 10px; }
   .card h3 { margin: 0 0 6px; color: var(--strong); font-size: 1.1rem; }
   .card p { margin: 0; color: var(--muted); font-size: .95rem; }
-  .trust { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px 40px; margin: 30px 0 0; padding: 0; list-style: none; }
-  @media (max-width: 720px) { .trust { grid-template-columns: 1fr; } }
-  .trust li { padding: 14px 0; border-top: 1px solid var(--border); } .trust b { color: var(--strong); display: block; } .trust span { color: var(--muted); font-size: .95rem; }
   footer { border-top: 1px solid var(--border); padding: 36px 0 60px; color: var(--muted); font-size: .9rem; } footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 28px; align-items: center; } footer a { color: var(--muted); } footer .sp { flex: 1; }
 </style>
 </head>
@@ -58,7 +60,7 @@
 <header class="nav"><div class="wrap">
   <a class="brand" href="#"><svg><use href="#logo"/></svg>GitMaster</a>
   <nav aria-label="Primary">
-    <a class="hide-s" href="#loop">Review loop</a><a class="hide-s" href="#stacks">Stacks</a><a class="hide-s" href="#threads">Threads</a><a class="hide-s" href="#open">Open source</a>
+    <a class="hide-s" href="#git">Git</a><a class="hide-s" href="#code">Code</a><a class="hide-s" href="#workspaces">Workspaces</a>
     <a href="https://docs.gitmaster.dev/">Docs</a><a href="https://github.com/gustavofsantos/git-master">GitHub</a>
     <button class="tbtn" data-theme-toggle aria-label="Toggle light and dark theme">◐</button>
   </nav>
@@ -67,54 +69,78 @@
 <main>
 <div class="wrap">
   <div class="hero">
-    <div class="pills"><span class="pill"><i></i>Free</span><span class="pill"><i></i>Open source · Apache-2.0</span><span class="pill"><i></i>Written in Rust</span></div>
-    <h1>The Git client for the age of AI agents.</h1>
-    <p class="lede">Let agents write code and stay accountable for it. The agent proposes, you approve, and GitMaster records what really happened. Native, fast, and local-first.</p>
-    <div class="cta"><a class="btn primary" href="#install">Install GitMaster</a><a class="btn" href="https://github.com/gustavofsantos/git-master">★ View source on GitHub</a></div>
-    <div class="install" id="install"><div class="term"><span class="p">$</span><code id="cmd">curl -fsSL https://gitmaster.dev/install.sh | sh</code><button data-copy="#cmd">copy</button></div>
-    <div class="sub">Linux x86_64 and arm64. On macOS, <a href="https://docs.gitmaster.dev/getting-started/installation/">build from source</a>. Only needs <code>git</code>. No account.</div></div>
-    <div class="hero-demo" id="loop"><div data-demo="review"></div></div>
+    <h1>Work with Git and the code around it.</h1>
+    <p class="lede">Stage the lines you mean, follow the commit graph, and find your way around the code. GitMaster brings them together in one native desktop app.</p>
+    <div class="cta"><a class="btn primary" href="#install">Install GitMaster</a><a class="btn" href="https://github.com/gustavofsantos/git-master">View source</a></div>
+    <figure class="app-shot hero-shot">
+      <a href="assets/working.webp" aria-label="Open full-size Working Copy screenshot">
+        <img src="assets/working.webp" width="1280" height="535" fetchpriority="high" alt="GitMaster Working Copy with the branch sidebar, commit composer, and two timeout lines selected in the diff.">
+      </a>
+      <figcaption>Working Copy · Select the lines you want in your next commit.</figcaption>
+    </figure>
+    <div class="install" id="install">
+      <div class="term"><span class="p" aria-hidden="true">$</span><code id="cmd">curl -fsSL https://gitmaster.dev/install.sh | sh</code><button type="button" data-copy="#cmd">Copy</button></div>
+      <div class="sub">Linux x86_64 and arm64. On macOS, <a href="https://docs.gitmaster.dev/getting-started/installation/">build from source</a>.</div>
+    </div>
   </div>
 </div>
 
-<section id="stacks"><div class="wrap row2">
-  <div class="txt"><span class="kicker">Stacked branches · preview</span><h2>Small branches that stay stacked.</h2>
-    <p>Break a large change into a stack of reviewable branches. When the base moves, GitMaster shows exactly which ones fell behind and restacks them with an exact plan and an atomic undo.</p>
-    <ul><li>Each branch has one parent; the sidebar shows the tree</li><li>Stale edges show up right in the history graph</li><li>Drag a branch onto another to set its parent</li></ul></div>
-  <div data-demo="stacks"></div>
-</div></section>
-
-<section id="threads"><div class="wrap row2 flip">
-  <div data-demo="threads"></div>
-  <div class="txt"><span class="kicker">Agent threads</span><h2>Find out why, weeks later.</h2>
-    <p>Every Claude Code session becomes a searchable thread: what was asked, what changed, which files were edited. Stored inside your repository's <code>.git</code>, never in your working tree.</p>
-    <ul><li>Search every prompt, reply and tool call</li><li>Open an agent's edit as a diff</li><li>Link a thread to the commit it produced</li></ul></div>
-</div></section>
-
-<section id="staging"><div class="wrap row2">
-  <div class="txt"><span class="kicker">A complete Git client</span><h2>Stage the exact lines you mean.</h2>
-    <p>Working Copy, history graph, branches, worktrees, conflicts and a command palette, all without waiting for the UI. Stage per file, per chunk, per line, and keep track of what you have actually read.</p>
-    <ul><li>Warns when half of a replacement is staged</li><li>Keyboard first: <code>Ctrl+K</code> reaches every action</li><li>Long lists stay smooth; nothing blocks while Git works</li></ul></div>
-  <div data-demo="staging"></div>
-</div></section>
-
-<section id="open"><div class="wrap">
-  <span class="kicker">Free, open, native</span><h2>No account. No server. No catch.</h2>
-  <p class="lede" style="margin:0;text-align:left;max-width:40rem">GitMaster is free software. You can read it, build it, and change it.</p>
+<section id="git"><div class="wrap">
+  <h2>From Working Copy to commit history</h2>
+  <p class="lede" style="margin:0">Stage changes by file, chunk, or line. Write your commit in the Working Copy, then inspect it in the history graph.</p>
+  <figure class="app-shot">
+    <a href="assets/history.webp" aria-label="Open full-size History screenshot">
+      <img src="assets/history.webp" width="1280" height="535" loading="lazy" alt="GitMaster History showing two feature branches diverging from main, with the selected commit and changed files on the right.">
+    </a>
+  </figure>
   <div class="trio">
-    <div class="card"><div class="big">$0</div><h3>Free</h3><p>No trial, no tiers, no sign-up. Install it and open a repository.</p></div>
-    <div class="card"><div class="big">Apache-2.0</div><h3>Open source</h3><p>Read every line on GitHub. Contributions welcome.</p></div>
-    <div class="card"><div class="big">100% Rust</div><h3>Native, not Electron</h3><p>Built on GPUI and libgit2. One binary, instant startup, no JavaScript front end.</p></div>
+    <div class="card"><h3>History and comparisons</h3><p>Inspect the files and diff for each commit. Compare your branch with the default branch or pick two revisions.</p></div>
+    <div class="card"><h3>Branches and worktrees</h3><p>Create and switch branches from the sidebar. Use linked worktrees to keep several branches checked out at once.</p></div>
+    <div class="card"><h3>Sync and conflicts</h3><p>Fetch, pull, and push with lease from the top bar. Resolve conflicts by hand in the preview conflict resolver.</p></div>
   </div>
-  <ul class="trust">
-    <li><b>Local-first</b><span>Your code and history never leave your machine.</span></li>
-    <li><b>Never touches your working tree</b><span>No config files dropped into your repositories.</span></li>
-    <li><b>Plain Git underneath</b><span>What you see is your repository, not a proprietary layer.</span></li>
-    <li><b>Observed, not self-reported</b><span>The app measures what an agent changed instead of trusting its summary.</span></li>
-  </ul>
+</div></section>
+
+<section id="code"><div class="wrap"><div class="row2">
+  <div class="txt"><h2>Find your way through the code</h2>
+    <p>Open a file by name with Quick Open (<kbd>Ctrl+P</kbd> or <kbd>⌘P</kbd>). Browse the active worktree in the file tree and read files in a read-only viewer with syntax highlighting.</p>
+    <p>Search for text across the worktree. Use case matching, whole words, or regular expressions and jump to a match.</p>
+    <a href="https://docs.gitmaster.dev/guide/code-navigation/">Explore code navigation</a>
+  </div>
+  <div class="txt card"><h3>Keep your hands on the keyboard</h3>
+    <p>Find actions by name in the command palette with <kbd>Ctrl+K</kbd> or <kbd>⌘K</kbd>.</p>
+    <p>Run <code>gitmaster tui</code> to read diffs, stage changes, and commit from your terminal.</p>
+    <a href="https://docs.gitmaster.dev/guide/terminal-companion/">Explore the terminal companion</a>
+  </div>
+  </div>
+  <figure class="app-shot">
+    <a href="assets/code.webp" aria-label="Open full-size Code screenshot">
+      <img src="assets/code.webp" width="1280" height="535" loading="lazy" alt="GitMaster Code view with the repository file tree and a syntax-highlighted Rust file in the read-only viewer.">
+    </a>
+  </figure>
+</div></section>
+
+<section id="workspaces"><div class="wrap row2">
+  <div class="txt"><h2>Bring related repositories together</h2>
+    <p>When a change spans repositories, a workspace puts the branches you need in one folder so you can change and test them together.</p>
+    <p>Each member is a linked worktree of your existing clone. The workspace records its members as Git submodules.</p>
+    <a href="https://docs.gitmaster.dev/guide/workspaces/">Explore workspaces</a>
+  </div>
+  <div class="win">
+    <div class="win-bar">Example workspace</div>
+    <pre class="workspace-tree">checkout-v2/
+  .gitmodules
+  checkout-api/    feat/checkout-v2
+  storefront/      feat/checkout-v2
+  shared-lib/      main</pre>
+  </div>
+</div></section>
+
+<section id="local"><div class="wrap">
+  <h2>Native and local-first</h2>
+  <p class="lede" style="margin:0">GitMaster is built in Rust with GPUI and uses the Git you already have installed. Open a local repository and get to work without an account. GitMaster keeps its app settings and state outside your working tree.</p>
 </div></section>
 </main>
 <footer><div class="wrap"><a class="brand" href="#"><svg><use href="#logo"/></svg>GitMaster</a><span>Apache-2.0 licensed</span><span class="sp"></span><a href="https://docs.gitmaster.dev/">Docs</a><a href="https://github.com/gustavofsantos/git-master">GitHub</a><a href="https://github.com/gustavofsantos/git-master/releases">Releases</a></div></footer>
-<script src="assets/demos.js"></script>
+<script src="assets/site.js"></script>
 </body>
 </html>
