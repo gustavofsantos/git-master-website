@@ -1,17 +1,18 @@
 'use strict';
 
-const copy = document.querySelector('[data-copy]');
-let copyFeedback;
-copy.addEventListener('click', async () => {
-  clearTimeout(copyFeedback);
-  try {
-    await navigator.clipboard.writeText(document.querySelector(copy.dataset.copy).textContent.trim());
-    copy.textContent = 'Copied';
-  } catch {
-    copy.textContent = 'Copy unavailable';
-  }
-  copyFeedback = setTimeout(() => { copy.textContent = 'Copy'; }, 1500);
-});
+for (const copy of document.querySelectorAll('[data-copy]')) {
+  let copyFeedback;
+  copy.addEventListener('click', async () => {
+    clearTimeout(copyFeedback);
+    try {
+      await navigator.clipboard.writeText(document.querySelector(copy.dataset.copy).textContent.trim());
+      copy.textContent = 'Copied';
+    } catch {
+      copy.textContent = 'Copy unavailable';
+    }
+    copyFeedback = setTimeout(() => { copy.textContent = 'Copy'; }, 1500);
+  });
+}
 
 const theme = document.documentElement.dataset;
 try {
