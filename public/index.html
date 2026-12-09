@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GitMaster — Native Git client and code workspace</title>
-<meta name="description" content="Stage changes, follow commit history, and search your code in GitMaster, a native, local-first Git client.">
+<title>GitMaster — Native Git client for reviewing and shipping code</title>
+<meta name="description" content="Review your branch against main file by file, work through review comments with your coding agent, and commit, in GitMaster, a native, local-first Git client.">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/site.css">
 <style>
@@ -51,6 +51,10 @@
   .card { border: 1px solid var(--border); border-radius: 14px; padding: 26px; background: var(--bg-hl); }
   .card h3 { margin: 0 0 6px; color: var(--strong); font-size: 1.1rem; }
   .card p { margin: 0; color: var(--muted); font-size: .95rem; }
+  .points { margin: 0 0 18px; padding-left: 1.1rem; color: var(--muted); }
+  .points li { margin: 0 0 6px; }
+  .term + .term { margin-top: 10px; }
+  .agents-term { margin: 18px 0 14px; }
   footer { border-top: 1px solid var(--border); padding: 36px 0 60px; color: var(--muted); font-size: .9rem; } footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 28px; align-items: center; } footer a { color: var(--muted); } footer .sp { flex: 1; }
 </style>
 </head>
@@ -60,7 +64,7 @@
 <header class="nav"><div class="wrap">
   <a class="brand" href="#"><svg><use href="#logo"/></svg>GitMaster</a>
   <nav aria-label="Primary">
-    <a class="hide-s" href="#git">Git</a><a class="hide-s" href="#code">Code</a><a class="hide-s" href="#workspaces">Workspaces</a>
+    <a class="hide-s" href="#review">Review</a><a class="hide-s" href="#agents">Agents</a><a class="hide-s" href="#git">Git</a><a class="hide-s" href="#code">Code</a><a class="hide-s" href="#workspaces">Workspaces</a>
     <a href="https://docs.gitmaster.dev/">Docs</a><a href="https://github.com/gustavofsantos/git-master">GitHub</a>
     <button class="tbtn" data-theme-toggle aria-label="Toggle light and dark theme">◐</button>
   </nav>
@@ -69,34 +73,70 @@
 <main>
 <div class="wrap">
   <div class="hero">
-    <h1>Work with Git and the code around it.</h1>
-    <p class="lede">Stage the lines you mean, follow the commit graph, and find your way around the code. GitMaster brings them together in one native desktop app.</p>
+    <h1>Review your branch, then ship it.</h1>
+    <p class="lede">GitMaster shows what your branch changes against main, file by file, with the comments you and your coding agent leave on the lines. Stage, commit and move around the code from the same native desktop app.</p>
     <div class="cta"><a class="btn primary" href="#install">Install GitMaster</a><a class="btn" href="https://github.com/gustavofsantos/git-master">View source</a></div>
     <figure class="app-shot hero-shot">
-      <a href="assets/working.webp" aria-label="Open full-size Working Copy screenshot">
-        <img src="assets/working.webp" width="1280" height="535" fetchpriority="high" alt="GitMaster Working Copy with the branch sidebar, commit composer, and two timeout lines selected in the diff.">
+      <a href="assets/changes.webp" aria-label="Open full-size Changes screenshot">
+        <img src="assets/changes.webp" width="1760" height="1040" fetchpriority="high" alt="GitMaster Changes page: the branch against main, uncommitted and committed files on the left, the diff with review comments in the middle, and agent reviewer verdicts in the Review panel on the right.">
       </a>
-      <figcaption>Working Copy · Select the lines you want in your next commit.</figcaption>
+      <figcaption>Changes · The branch against main, its review comments and the verdicts of your agent reviewers.</figcaption>
     </figure>
     <div class="install" id="install">
       <div class="term"><span class="p" aria-hidden="true">$</span><code id="cmd">curl -fsSL https://gitmaster.dev/install.sh | sh</code><button type="button" data-copy="#cmd">Copy</button></div>
-      <div class="sub">Linux x86_64 and arm64. On macOS, <a href="https://docs.gitmaster.dev/getting-started/installation/">build from source</a>.</div>
+      <div class="sub">Linux x86_64 and arm64. On macOS, <a href="https://docs.gitmaster.dev/getting-started/installation">build from source</a> with Rust 1.100 or later.</div>
     </div>
   </div>
 </div>
 
+<section id="review"><div class="wrap row2">
+  <div class="txt"><h2>Read the change the way a reviewer does</h2>
+    <p>The Changes page opens on your branch against the default branch, the way a pull request shows it, with your uncommitted files above. Every file follows the next in one diff.</p>
+    <ul class="points">
+      <li>Mark a file <b>Viewed</b> and it folds away. The header counts what is left.</li>
+      <li>The file header stays pinned while you scroll, and each chunk names the commit that wrote it.</li>
+      <li>Syntax colors, word-level marks, and unchanged lines folded out of the way.</li>
+      <li>Stage a file or a chunk, and commit from the same column.</li>
+    </ul>
+    <a href="https://docs.gitmaster.dev/guide/compare-changes">Explore Changes</a>
+  </div>
+  <figure class="app-shot" style="margin:0">
+    <a href="assets/viewed.webp" aria-label="Open full-size diff review screenshot">
+      <img src="assets/viewed.webp" width="1100" height="690" loading="lazy" alt="The branch diff with files marked Viewed, a progress bar, and a commit hash on each chunk header.">
+    </a>
+  </figure>
+</div></section>
+
+<section id="agents"><div class="wrap row2">
+  <div class="txt"><h2>Review with your coding agent</h2>
+    <p>Leave a comment on the lines you want changed. Your agent lists the open comments with <code>gitmaster review</code>, changes the code, and marks each one handled with a summary. You read what it did in the diff, then resolve or reopen.</p>
+    <p>Write agent reviewers for the risks of your system, such as a payment charged twice. Your agent runs them on the branch: each writes its findings as comments with a severity and gives the change a verdict, <b>Pass</b>, <b>Attention</b> or <b>Risk</b>, in the Review panel.</p>
+    <p>GitMaster never starts an agent or calls a model, and verdicts never block a commit, a push or a merge. Comments, reviewers and verdicts stay in your repository's <code>.git</code> folder.</p>
+    <a href="https://docs.gitmaster.dev/guide/review">Explore review</a>
+  </div>
+  <div class="txt card"><h3>Skills for Claude Code and Cursor</h3>
+    <p>The <code>gitmaster</code>, <code>create-reviewer</code> and <code>run-reviewers</code> skills teach your agent the commands. In Claude Code:</p>
+    <div class="agents-term">
+      <div class="term"><span class="p" aria-hidden="true">$</span><code id="mkt">claude plugin marketplace add gustavofsantos/git-master-ai</code><button type="button" data-copy="#mkt">Copy</button></div>
+      <div class="term"><span class="p" aria-hidden="true">$</span><code id="plg">claude plugin install gitmaster@gitmaster</code><button type="button" data-copy="#plg">Copy</button></div>
+    </div>
+    <p>Then ask in your own words: “address the review comments”, “create a reviewer for duplicate processing”, “run the reviewers on this branch”.</p>
+    <a href="https://github.com/gustavofsantos/git-master-ai">Get the skills</a>
+  </div>
+</div></section>
+
 <section id="git"><div class="wrap">
-  <h2>From Working Copy to commit history</h2>
-  <p class="lede" style="margin:0">Stage changes by file, chunk, or line. Write your commit in the Working Copy, then inspect it in the history graph.</p>
+  <h2>A complete Git client, fast</h2>
+  <p class="lede" style="margin:0">Follow the commit graph, manage branches and worktrees on their own pages, and reach every action from the command palette.</p>
   <figure class="app-shot">
     <a href="assets/history.webp" aria-label="Open full-size History screenshot">
-      <img src="assets/history.webp" width="1280" height="535" loading="lazy" alt="GitMaster History showing two feature branches diverging from main, with the selected commit and changed files on the right.">
+      <img src="assets/history.webp" width="1760" height="600" loading="lazy" alt="GitMaster History showing the commit graph of the branches, with the selected commit and its changed files.">
     </a>
   </figure>
   <div class="trio">
-    <div class="card"><h3>History and comparisons</h3><p>Inspect the files and diff for each commit. Compare your branch with the default branch or pick two revisions.</p></div>
-    <div class="card"><h3>Branches and worktrees</h3><p>Create and switch branches from the sidebar. Use linked worktrees to keep several branches checked out at once.</p></div>
-    <div class="card"><h3>Sync and conflicts</h3><p>Fetch, pull, and push with lease from the top bar. Resolve conflicts by hand in the preview conflict resolver.</p></div>
+    <div class="card"><h3>History and comparisons</h3><p>Inspect the files and diff of each commit. Compare your branch with any base, or pick two revisions.</p></div>
+    <div class="card"><h3>Branches, worktrees, workspaces</h3><p>Each has its own page with one clear action. Keep several branches checked out at once with linked worktrees.</p></div>
+    <div class="card"><h3>Sync and conflicts</h3><p>Fetch, pull and push with lease from the command palette (<kbd>⌘K</kbd>). Resolve conflicts by hand in a three-pane resolver.</p></div>
   </div>
 </div></section>
 
@@ -104,17 +144,17 @@
   <div class="txt"><h2>Find your way through the code</h2>
     <p>Open a file by name with Quick Open (<kbd>Ctrl+P</kbd> or <kbd>⌘P</kbd>). Browse the active worktree in the file tree and read files in a read-only viewer with syntax highlighting.</p>
     <p>Search for text across the worktree. Use case matching, whole words, or regular expressions and jump to a match.</p>
-    <a href="https://docs.gitmaster.dev/guide/code-navigation/">Explore code navigation</a>
+    <a href="https://docs.gitmaster.dev/guide/code-navigation">Explore code navigation</a>
   </div>
   <div class="txt card"><h3>Keep your hands on the keyboard</h3>
     <p>Find actions by name in the command palette with <kbd>Ctrl+K</kbd> or <kbd>⌘K</kbd>.</p>
     <p>Run <code>gitmaster tui</code> to read diffs, stage changes, and commit from your terminal.</p>
-    <a href="https://docs.gitmaster.dev/guide/terminal-companion/">Explore the terminal companion</a>
+    <a href="https://docs.gitmaster.dev/guide/terminal-companion">Explore the terminal companion</a>
   </div>
   </div>
   <figure class="app-shot">
     <a href="assets/code.webp" aria-label="Open full-size Code screenshot">
-      <img src="assets/code.webp" width="1280" height="535" loading="lazy" alt="GitMaster Code view with the repository file tree and a syntax-highlighted Rust file in the read-only viewer.">
+      <img src="assets/code.webp" width="1760" height="700" loading="lazy" alt="GitMaster Code page with the repository file tree and a syntax-highlighted Rust file in the read-only viewer.">
     </a>
   </figure>
 </div></section>
@@ -123,7 +163,7 @@
   <div class="txt"><h2>Bring related repositories together</h2>
     <p>When a change spans repositories, a workspace puts the branches you need in one folder so you can change and test them together.</p>
     <p>Each member is a linked worktree of your existing clone. The workspace records its members as Git submodules.</p>
-    <a href="https://docs.gitmaster.dev/guide/workspaces/">Explore workspaces</a>
+    <a href="https://docs.gitmaster.dev/guide/workspaces">Explore workspaces</a>
   </div>
   <div class="win">
     <div class="win-bar">Example workspace</div>
@@ -137,10 +177,10 @@
 
 <section id="local"><div class="wrap">
   <h2>Native and local-first</h2>
-  <p class="lede" style="margin:0">GitMaster is built in Rust with GPUI and uses the Git you already have installed. Open a local repository and get to work without an account. GitMaster keeps its app settings and state outside your working tree.</p>
+  <p class="lede" style="margin:0">GitMaster is built in Rust with GPUI and uses the Git you already have installed. Open a local repository and get to work without an account. Your code, comments and settings stay on your machine, and nothing is written into your working tree.</p>
 </div></section>
 </main>
-<footer><div class="wrap"><a class="brand" href="#"><svg><use href="#logo"/></svg>GitMaster</a><span>Apache-2.0 licensed</span><span class="sp"></span><a href="https://docs.gitmaster.dev/">Docs</a><a href="https://github.com/gustavofsantos/git-master">GitHub</a><a href="https://github.com/gustavofsantos/git-master/releases">Releases</a></div></footer>
+<footer><div class="wrap"><a class="brand" href="#"><svg><use href="#logo"/></svg>GitMaster</a><span>Apache-2.0 licensed</span><span class="sp"></span><a href="https://docs.gitmaster.dev/">Docs</a><a href="https://github.com/gustavofsantos/git-master">GitHub</a><a href="https://github.com/gustavofsantos/git-master-ai">Agent skills</a><a href="https://github.com/gustavofsantos/git-master/releases">Releases</a></div></footer>
 <script src="assets/site.js"></script>
 </body>
 </html>
